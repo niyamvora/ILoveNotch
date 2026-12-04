@@ -153,6 +153,11 @@ public final class NotchPreferences {
         didSet { defaults.set(showsVolume, forKey: Key.showsVolume) }
     }
 
+    /// A live activity when a display's brightness changes.
+    public var showsBrightness: Bool {
+        didSet { defaults.set(showsBrightness, forKey: Key.showsBrightness) }
+    }
+
     /// A live activity when the charger connects or disconnects, the battery runs low, or it's full.
     public var showsBattery: Bool {
         didSet { defaults.set(showsBattery, forKey: Key.showsBattery) }
@@ -251,6 +256,7 @@ public final class NotchPreferences {
         themeAccents = defaults.dictionary(forKey: Key.themeAccents) as? [String: String] ?? [:]
         themeGlows = defaults.dictionary(forKey: Key.themeGlows) as? [String: Double] ?? [:]
         showsVolume = defaults.object(forKey: Key.showsVolume) as? Bool ?? true
+        showsBrightness = defaults.object(forKey: Key.showsBrightness) as? Bool ?? true
         showsBattery = defaults.object(forKey: Key.showsBattery) as? Bool ?? true
         replacesVolumeDisplay = defaults.bool(forKey: Key.replacesVolumeDisplay)
         showsAccessoryBattery = defaults.bool(forKey: Key.showsAccessoryBattery)
@@ -337,6 +343,7 @@ public final class NotchPreferences {
         themeGlows = [:]
         expandedSize = Self.defaultExpandedSize
         showsVolume = true
+        showsBrightness = true
         showsBattery = true
         replacesVolumeDisplay = false
         showsAccessoryBattery = false
@@ -357,6 +364,7 @@ public final class NotchPreferences {
         static let themeGlows = "themeGlows"
         static let expandedSize = "expandedSize"
         static let showsVolume = "showsVolume"
+        static let showsBrightness = "showsBrightness"
         static let showsBattery = "showsBattery"
         static let replacesVolumeDisplay = "replacesVolumeDisplay"
         static let showsAccessoryBattery = "showsAccessoryBattery"

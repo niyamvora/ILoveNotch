@@ -27,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         private let transfer = TransferFeature()
         /// The Sound tab: devices, and every app's volume.
         private let mixer = Mixer()
+        private let brightness = BrightnessMonitor(read: DisplayBrightness.read)
     #endif
     private let media = MediaFeature()
     private let shelf = ShelfFeature()
@@ -241,6 +242,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         battery.onActivity = { [weak coordinator] in coordinator?.broadcast(.activity($0)) }
         accessories.onActivity = { [weak coordinator] in coordinator?.broadcast(.activity($0)) }
         #if !APP_STORE
+            brightness.onActivity = { [weak coordinator] in coordinator?.broadcast(.activity($0)) }
             usage.onActivity = { [weak coordinator] in coordinator?.broadcast(.activity($0)) }
             usage.openSettings = { [weak self] in self?.settings.show(.feature(.usage)) }
             agents.onActivity = { [weak coordinator] in coordinator?.broadcast(.activity($0)) }
@@ -321,6 +323,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         features.update(presentations: [], enabled: [])
         #if !APP_STORE
             transfer.stop()
+            brightness.stop()
             mixer.isEnabled = false  // every app back to its own volume
         #endif
         timer.allowSleep()
@@ -358,6 +361,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // What moves while the Network tab is off isn't counted when it comes back.
         network.isEnabled = preferences.isEnabled(.network)
         #if !APP_STORE
+            preferences.showsBrightness ? brightness.start() : brightness.stop()
             // Apps keep the volumes set in the Sound tab only while it's on, and Media borrows its
             // outputs and faders for the app that's playing.
             mixer.isEnabled = preferences.isEnabled(.sound)

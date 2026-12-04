@@ -35,6 +35,59 @@ struct VolumeTests {
     }
 }
 
+@MainActor
+private final class BrightnessReadings {
+    var levels: [UInt32: Float] = [1: 0.5]
+}
+
+@MainActor
+struct BrightnessTests {
+    @Test func changesShowTheSameMeterAndDurationAsVolume() throws {
+        let readings = BrightnessReadings()
+        let monitor = BrightnessMonitor { readings.levels }
+        var activities: [Activity] = []
+        monitor.onActivity = { activities.append($0) }
+        monitor.start()
+        monitor.poll()
+        #expect(activities.isEmpty, "starting does not announce the current brightness")
+        readings.levels[1] = 0.75
+        monitor.poll()
+        let activity = try #require(activities.first)
+        #expect(activity.title == "75%" && activity.level == 0.75 && activity.symbol == "sun.max.fill")
+        #expect(activity.feature == nil && activity.duration == .milliseconds(1500))
+        monitor.poll()
+        #expect(activities.count == 1, "unchanged levels do not repeat")
+        readings.levels[2] = 0.4
+        monitor.poll()
+        #expect(activities.count == 1, "connecting a display is quiet")
+        readings.levels[2] = 0.5
+        monitor.poll()
+        #expect(activities.count == 2)
+        monitor.stop()
+        readings.levels[1] = 0.25
+        monitor.poll()
+        #expect(activities.count == 2, "stopping prevents further activities")
+        monitor.start()
+        monitor.poll()
+        #expect(activities.count == 2, "restarting takes a fresh baseline")
+        monitor.stop()
+    }
+
+    @Test func invalidReadingsDoNotAnnounceChanges() {
+        let readings = BrightnessReadings()
+        let monitor = BrightnessMonitor { readings.levels }
+        var count = 0
+        monitor.onActivity = { _ in count += 1 }
+        monitor.start()
+        readings.levels[1] = .nan
+        monitor.poll()
+        readings.levels[1] = 0.6
+        monitor.poll()
+        #expect(count == 0, "recovery from an unavailable reading starts a new baseline")
+        monitor.stop()
+    }
+}
+
 struct BatteryTests {
     private func battery(_ percent: Int, onAC: Bool = false, charged: Bool = false) -> BatteryState {
         BatteryState(percent: percent, onAC: onAC, charged: charged)
@@ -84,7 +137,7 @@ struct SystemActivitySymbolTests {
         }
         let symbols =
             volumes.map(\.symbol) + batteries + accessories
-            + ["speaker.slash.fill", "battery.100percent.bolt", FeatureID.mirror.symbol, "video.slash"]
+            + ["speaker.slash.fill", "sun.max.fill", "battery.100percent.bolt", FeatureID.mirror.symbol, "video.slash"]
         for symbol in Set(symbols) {
             #expect(NSImage(systemSymbolName: symbol, accessibilityDescription: nil) != nil, "\(symbol)")
         }

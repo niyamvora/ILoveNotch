@@ -655,6 +655,11 @@ private struct ActivitiesPage: View {
                     }
                 #endif
             }
+            #if !APP_STORE
+                Section("Brightness") {
+                    Toggle("Show brightness changes", isOn: $preferences.showsBrightness)
+                }
+            #endif
             Section("Battery") {
                 Toggle("Show charging and battery", isOn: $preferences.showsBattery)
                 #if !APP_STORE
