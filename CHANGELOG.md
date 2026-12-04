@@ -11,6 +11,10 @@ as they land, written for the people who use the app
 
 ## [Unreleased]
 
+### Added
+
+- **Brightness in the notch.** The GitHub edition shows a meter and percentage when a supported display’s brightness changes. Turn it off in Settings › Activities.
+
 ## [2.0.0] - 2026-11-20
 
 ILoveNotch 2.0 redraws every tab and adds ten themes that reach into each one, a teleprompter, and a Home tab you arrange yourself.
