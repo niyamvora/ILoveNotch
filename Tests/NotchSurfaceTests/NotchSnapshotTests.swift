@@ -22,6 +22,8 @@ private let standIn = NotchMetrics(
 private let song = Activity(feature: .media, symbol: "music.note", title: "Midnight City", duration: .seconds(3))
 private let volume = Activity(
     feature: nil, symbol: "speaker.wave.2.fill", title: "56%", level: 0.56, duration: .seconds(1))
+private let brightness = Activity(
+    feature: nil, symbol: "sun.max.fill", title: "75%", level: 0.75, duration: .milliseconds(1500))
 private let meeting = Activity(
     feature: .calendar, symbol: "video.fill", title: "Standup", duration: .zero,
     countdown: Date(timeIntervalSinceNow: 272))
@@ -39,6 +41,8 @@ private let snapshotCases: [(name: String, metrics: NotchMetrics, events: [Notch
     ("activity", notched, [.show, .activity(song)]),
     ("copied", notched, [.show, .activity(copied)]),
     ("volume", notched, [.show, .activity(volume)]),
+    ("brightness", notched, [.show, .activity(brightness)]),
+    ("pill-brightness", notchless, [.show, .activity(brightness)]),
     ("ongoing", notched, [.show, .setOngoing(meeting)]),
     ("ongoing-words", notched, [.show, .setOngoing(waiting)]),
     ("ongoing-hover", notched, [.show, .setOngoing(waiting), .pointerEntered]),
