@@ -61,6 +61,13 @@ struct ShelfFeatureTests {
         #expect(shelf.items[0].name == "final.txt")
     }
 
+    /// Offering the PDF's data too would have Finder write it out as "PDF document.pdf" (#58).
+    @Test func aFileDragsOutAsItselfNotItsData() throws {
+        let provider = NSItemProvider.file(try file("scan.pdf"))
+        #expect(provider.registeredTypeIdentifiers == ["public.file-url", "public.url"])
+        #expect(NSItemProvider.file(nil).registeredTypeIdentifiers.isEmpty, "a missing file drags nothing")
+    }
+
     @Test func deletedFilesStayVisibleAsMissing() throws {
         let shelf = ShelfFeature(storeURL: store)
         let doomed = try file("doomed.txt")

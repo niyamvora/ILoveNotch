@@ -380,9 +380,7 @@ private struct NoteRow: View {
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { hovering = inside }
         }
         .help(tooltip)
-        .onDrag {
-            notes.fileURL(for: note.id).flatMap { NSItemProvider(contentsOf: $0) } ?? NSItemProvider()
-        }
+        .onDrag { .file(notes.fileURL(for: note.id)) }
         .contextMenu {
             Button(note.isPinned ? "Unpin" : "Pin to Top") { notes.togglePin(note.id) }
             Picker("Color", selection: Binding(get: { note.color }, set: { notes.setColor(note.id, $0) })) {

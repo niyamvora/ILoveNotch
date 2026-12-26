@@ -14,6 +14,7 @@ as they land, written for the people who use the app
 ### Fixed
 
 - **Hovering a task no longer covers the column with a giant ••• icon.** In Bento and Hi-Fi the card's menu button drew many times its size, over the tasks below it. It's now a small button in the card's corner in every theme, and a long title makes room for it.
+- **Files keep their names when you drag them off the shelf.** scan.pdf landed in Finder as "PDF document.pdf". It now arrives as scan.pdf, and so do notes you drag out.
 
 ## [2.0.0] - 2026-11-20
 

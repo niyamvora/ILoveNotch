@@ -223,3 +223,11 @@ extension URL {
         URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)")!
     }
 }
+
+extension NSItemProvider {
+    /// Drags out the file itself, as Finder does, so a copy keeps its name. `init(contentsOf:)` offers
+    /// the file's data instead, which Finder names after its kind: "PDF document.pdf".
+    static func file(_ url: URL?) -> NSItemProvider {
+        url.map { NSItemProvider(object: $0 as NSURL) } ?? NSItemProvider()
+    }
+}

@@ -95,7 +95,7 @@ struct ShelfView: View {
     /// ⌘C while files are picked: their file URLs, which Finder pastes as the files.
     private var copyCommand: (() -> [NSItemProvider])? {
         guard !shelf.selection.isEmpty else { return nil }
-        return { shelf.selected.compactMap(shelf.url(for:)).map { NSItemProvider(object: $0 as NSURL) } }
+        return { shelf.selected.compactMap(shelf.url(for:)).map(NSItemProvider.file) }
     }
 
     /// The columns the offer spans to be `offerWidth` wide, in `BentoLayout`'s columns across `width`.
@@ -152,7 +152,7 @@ private struct ShelfTile: View {
             if selected { mark(style) }
         }
         .contentShape(Rectangle())
-        .onDrag { url.flatMap { NSItemProvider(contentsOf: $0) } ?? NSItemProvider() }
+        .onDrag { .file(url) }
         .gesture(TapGesture(count: 2).onEnded { shelf.quickLook([item]) })
         .simultaneousGesture(TapGesture().onEnded(pick))
         .contextMenu {
