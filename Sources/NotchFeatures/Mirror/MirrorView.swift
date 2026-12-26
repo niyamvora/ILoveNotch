@@ -26,6 +26,7 @@ struct MirrorView: View {
         case .granted:
             MirrorStage(mirror: mirror, loading: !mirror.isRunning) {
                 CameraPreview(session: mirror.camera.session)
+                    .id(ObjectIdentifier(mirror.camera))  // a new session gets a new preview
             }
         }
     }

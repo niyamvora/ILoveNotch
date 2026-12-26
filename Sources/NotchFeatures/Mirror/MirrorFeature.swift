@@ -104,7 +104,11 @@ public final class MirrorFeature: NotchFeature {
         }
     }
 
-    @ObservationIgnored let camera = CameraSession()
+    /// A new one each time the mirror opens, so every opening is like the first: on macOS 27, a second
+    /// preview of the same session ran but stayed black (#52).
+    private(set) var camera = CameraSession()
+    /// Whether `camera` was last told to run.
+    @ObservationIgnored private var wantsCamera = false
     @ObservationIgnored private let defaults: UserDefaults
 
     private enum Key {
@@ -177,9 +181,12 @@ public final class MirrorFeature: NotchFeature {
     private func update() {
         access = CameraAccess()
         let run = Self.runsCamera(phase: phase, access: access)
-        camera.run(run) { [weak self] running, missing in
+        if run, !wantsCamera { camera = CameraSession() }
+        wantsCamera = run
+        camera.run(run) { [weak self, camera] running, missing in
             Task { @MainActor in
-                guard let self else { return }
+                // The last camera may still be stopping when the mirror opens again.
+                guard let self, self.camera === camera else { return }
                 self.isRunning = running
                 self.cameraMissing = missing
                 Log.features.info("Mirror camera \(running ? "running" : "stopped", privacy: .public)")
