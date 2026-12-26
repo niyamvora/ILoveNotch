@@ -873,6 +873,9 @@ private struct TaskCard: View {
 
     private var look: TasksLook { TasksLook(theme) }
     private var editing: Bool { renaming == task.id }
+    /// Its menu shows in the corner on hover. Opened, the menu is in its actions, clear of the
+    /// title's lines.
+    private var showsMore: Bool { hovering && !editing && !expanded }
     /// Chosen and not being renamed: the theme's selection shows.
     private var lit: Bool { chosen && !editing }
     /// The chosen card's mark fills it, rather than underlining its title. The card due now keeps
@@ -901,7 +904,11 @@ private struct TaskCard: View {
                 .padding(.top, 2)
                 .accessibilityLabel("Complete \(task.title)")
                 VStack(alignment: .leading, spacing: 3) {
-                    if editing { field } else { titleLine }
+                    if editing {
+                        field
+                    } else {
+                        titleLine.padding(.trailing, showsMore ? 14 : 0)  // clear of the menu
+                    }
                     if expanded { fullDetails } else { details }
                 }
                 Spacer(minLength: 0)
@@ -920,8 +927,13 @@ private struct TaskCard: View {
             }
         }
         .overlay(alignment: .topTrailing) {
-            // Opened, the menu is in its actions, clear of the title's lines.
-            if hovering, !editing, !expanded { more }
+            if showsMore {
+                more
+                    .buttonStyle(PressableButtonStyle())
+                    .themeFont(.body, size: 12)
+                    .foregroundStyle(inverted ? ThemeStyle.themeOnAccent : .themeSecondary)
+                    .padding(5)
+            }
         }
         .contentShape(shape)
         .onHover { hovering = $0 }
@@ -1045,18 +1057,7 @@ private struct TaskCard: View {
             }
             .help("Block \(tasks.blockMinutes) min in Calendar")
             .accessibilityLabel("Block \(tasks.blockMinutes) minutes in Calendar")
-            Menu {
-                menuItems
-            } label: {
-                ThemeSymbol("ellipsis.circle").frame(width: 18, height: 18)
-            }
-            // A button menu draws its label as the buttons beside it do, in the theme's icon and ink,
-            // where a borderless one hands it to AppKit at the icon's own size.
-            .menuStyle(.button)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .help("More")
-            .accessibilityLabel("More")
+            more
         }
         .buttonStyle(PressableButtonStyle())
         .themeFont(.body, size: 12)
@@ -1185,18 +1186,20 @@ private struct TaskCard: View {
         }
     }
 
+    /// The card's menu, on hover and among the open card's actions.
     private var more: some View {
         Menu {
             menuItems
         } label: {
-            ThemeSymbol("ellipsis.circle")
+            ThemeSymbol("ellipsis.circle").frame(width: 18, height: 18)
         }
-        .menuStyle(.borderlessButton)
+        // A button menu draws its label as the buttons beside it do, in the theme's icon and ink,
+        // where a borderless one hands it to AppKit at the icon's own size: 256 points in Bento.
+        .menuStyle(.button)
         .menuIndicator(.hidden)
         .fixedSize()
-        .themeFont(.body, size: 11)
-        .padding(5)
         .help("More")
+        .accessibilityLabel("More")
     }
 
     @ViewBuilder private var menuItems: some View {

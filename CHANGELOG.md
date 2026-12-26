@@ -11,6 +11,10 @@ as they land, written for the people who use the app
 
 ## [Unreleased]
 
+### Fixed
+
+- **Hovering a task no longer covers the column with a giant ••• icon.** In Bento and Hi-Fi the card's menu button drew many times its size, over the tasks below it. It's now a small button in the card's corner in every theme, and a long title makes room for it.
+
 ## [2.0.0] - 2026-11-20
 
 ILoveNotch 2.0 redraws every tab and adds ten themes that reach into each one, a teleprompter, and a Home tab you arrange yourself.
