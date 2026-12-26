@@ -7,8 +7,9 @@ import CryptoKit
 import Foundation
 
 /// Credentials Antigravity already has on the machine. On current builds the OAuth tokens live in the
-/// macOS Keychain (service `gemini`, account `antigravity`) as a `go-keyring-base64`-wrapped JSON blob
-/// holding an access token, a refresh token, and an expiry — written by the Antigravity app / `agy` CLI.
+/// macOS Keychain (service `gemini`, account `antigravity-unified`, or `antigravity` before Antigravity
+/// moved it) as a `go-keyring-base64`-wrapped JSON blob holding an access token, a refresh token, and an
+/// expiry — written by the Antigravity app / `agy` CLI.
 /// (The old SQLite `oauthToken` envelope no longer carries tokens, so it isn't read.)
 struct AntigravityKeychainToken: Sendable, Equatable {
     var accessToken: String?
@@ -18,7 +19,8 @@ struct AntigravityKeychainToken: Sendable, Equatable {
 
 struct AntigravityAuthStore: Sendable {
     static let keychainService = "gemini"
-    static let keychainAccount = "antigravity"
+    /// OpenNotch: newest first. Current builds leave the old item behind and stop refreshing it (#61).
+    static let keychainAccounts = ["antigravity-unified", "antigravity"]
     /// Our own cache of refreshed access tokens, so a Google OAuth refresh happens ~once per token
     /// lifetime instead of every refresh cycle. We never write back to Antigravity's keychain item.
     static let cachePath = "~/Library/Application Support/OpenNotch/usage/antigravity/auth.json"
@@ -41,22 +43,22 @@ struct AntigravityAuthStore: Sendable {
 
     /// Blocking keychain read — call off the main actor.
     func loadKeychainToken() throws -> AntigravityKeychainToken? {
-        let raw: String?
-        do {
-            raw = try keychain.readGenericPassword(
-                service: Self.keychainService,
-                account: Self.keychainAccount
-            )
-        } catch {
-            AppLog.error(LogTag.auth("antigravity"), "keychain credential read failed")
-            throw AntigravityError.credentialStoreUnreadable
-        }
-        guard let raw else { return nil }
-        guard let token = Self.extractToken(fromKeychainRaw: raw) else {
+        var malformed = false
+        for account in Self.keychainAccounts {
+            let raw: String?
+            do {
+                raw = try keychain.readGenericPassword(service: Self.keychainService, account: account)
+            } catch {
+                AppLog.error(LogTag.auth("antigravity"), "keychain credential read failed")
+                throw AntigravityError.credentialStoreUnreadable
+            }
+            guard let raw else { continue }
+            if let token = Self.extractToken(fromKeychainRaw: raw) { return token }
             AppLog.error(LogTag.auth("antigravity"), "keychain credential is malformed")
-            throw AntigravityError.invalidCredentialData
+            malformed = true
         }
-        return token
+        if malformed { throw AntigravityError.invalidCredentialData }
+        return nil
     }
 
     /// Whether a keychain access token is worth attempting: expiry unknown, or it hasn't passed yet.

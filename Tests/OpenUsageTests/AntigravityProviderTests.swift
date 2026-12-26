@@ -273,6 +273,28 @@ final class AntigravityProviderTests: XCTestCase {
         XCTAssertEqual(token?.refreshToken, "1//r")
     }
 
+    /// Antigravity's Keychain items by account, as it leaves them after moving to `antigravity-unified`.
+    private struct AccountKeychain: KeychainAccessing {
+        var items: [String: String]
+        func readGenericPassword(service: String) throws -> String? { nil }
+        func writeGenericPassword(service: String, value: String) throws {}
+        func readGenericPassword(service: String, account: String) throws -> String? {
+            service == "gemini" ? items[account] : nil
+        }
+    }
+
+    func testLoadKeychainTokenPrefersTheUnifiedAccount() throws {
+        func token(_ items: [String: String]) throws -> String? {
+            try AntigravityAuthStore(keychain: AccountKeychain(items: items), files: FakeFiles())
+                .loadKeychainToken()?.accessToken
+        }
+        XCTAssertEqual(try token(["antigravity-unified": "fresh", "antigravity": "stale"]), "fresh")
+        XCTAssertEqual(try token(["antigravity": "older build"]), "older build")
+        XCTAssertEqual(try token(["antigravity-unified": "{broken", "antigravity": "older"]), "older")
+        XCTAssertNil(try token([:]), "signed out")
+        XCTAssertThrowsError(try token(["antigravity-unified": "{broken"]))
+    }
+
     // MARK: - Provider integration (Cloud Code path, no language server)
 
     /// A provider on the Cloud Code path (no language server), signed in via a wrapped keychain

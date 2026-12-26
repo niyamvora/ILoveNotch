@@ -18,6 +18,7 @@ as they land, written for the people who use the app
 - **The mirror works every time you open it.** On macOS 27 it could come up black from the second time on. Each opening now starts the camera fresh.
 - **Muting an app in the Sound tab silences it on macOS 27.** Clicking its speaker did nothing there, and dragging its fader to the bottom jumped back to full volume.
 - **0% is silent.** Some headphones, such as EarPods, still played quietly with the output at 0%. The Sound tab's faders now mute at the bottom, and so do the volume keys when the notch replaces macOS's volume display.
+- **Antigravity usage works with its latest versions.** Antigravity now keeps its sign-in under a new name in the Keychain, so AI Usage said the sign-in had expired while you were signed in.
 
 ## [2.0.0] - 2026-11-20
 
