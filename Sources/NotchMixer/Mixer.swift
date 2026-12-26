@@ -189,13 +189,15 @@ public final class Mixer {
     }
 
     /// Sets the Mac's output or input volume; raising a muted one unmutes it, as the volume keys do.
+    /// What shows as 0% is muted too: at their lowest, some devices still play (#59).
     public func setDeviceLevel(_ level: Double, for direction: SoundDirection) {
         guard let device = devices[direction], device != kAudioObjectUnknown else { return }
         let scope = direction.scope
-        if self.level(direction)?.isMuted == true, level > 0 {
-            device.write(kAudioDevicePropertyMute, scope: scope, UInt32(0))
-        }
+        let silent = level < 0.005
         device.write(Self.volume, scope: scope, Float32(min(max(level, 0), 1)))
+        if silent != (self.level(direction)?.isMuted ?? false) {
+            device.write(kAudioDevicePropertyMute, scope: scope, UInt32(silent ? 1 : 0))
+        }
         read(direction)  // at once, so the fader keeps up with the pointer
     }
 
@@ -298,12 +300,20 @@ public final class Mixer {
     // MARK: Decisions
 
     /// What an app's tap does: nothing at 100%, mute it at its source while it's muted or at 0, and
-    /// otherwise play it back at its volume on the output it uses.
-    nonisolated static func mode(level: Double, muted: Bool, device: AudioObjectID) -> AppTap.Mode? {
-        if muted || level <= 0 { return .silence }
-        guard level < 1, device != kAudioObjectUnknown else { return nil }
+    /// otherwise play it back at its volume on the output it uses. Where muting at the source doesn't
+    /// work, a muted app is played back too, at a gain of 0.
+    nonisolated static func mode(
+        level: Double, muted: Bool, device: AudioObjectID, mutesAtSource: Bool = Mixer.mutesAtSource
+    ) -> AppTap.Mode? {
+        let silent = muted || level <= 0
+        if silent, mutesAtSource { return .silence }
+        guard silent || level < 1, device != kAudioObjectUnknown else { return nil }
         return .mix(device: device)
     }
+
+    /// Whether a muting tap that nothing reads silences its app. On macOS 27 the app kept playing at
+    /// full volume (#59), while taps that are read work.
+    nonisolated static let mutesAtSource: Bool = { if #available(macOS 27, *) { false } else { true } }()
 
     /// The fader's position squared: halfway is a quarter of the loudness, about 12 dB down, which
     /// hearing takes as about half as loud.

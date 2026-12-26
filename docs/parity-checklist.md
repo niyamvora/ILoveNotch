@@ -126,7 +126,7 @@ that delivers it.
 - [x] A fader per app playing sound, tinted from its icon, in the order they started; drag to set its volume and click its icon to mute; each app keeps its volume until it's back at 100% or reset (Settings › Sound › Reset All)
 - [x] Helpers count as their app: Chrome's, Spotify's, and the WebKit process behind Safari (or any app that plays web audio)
 - [x] Hovering the volume keys' level in the closed notch opens the Sound tab
-- [x] Nothing listens while the tab is closed and every app is at 100%; an app turned down plays through a tap only while it plays, and a muted one is silenced at its source with no audio work at all
+- [x] Nothing listens while the tab is closed and every app is at 100%; an app turned down plays through a tap only while it plays, and a muted one is silenced at its source with no audio work at all (on macOS 27, it plays through its tap at a gain of 0)
 - [x] Without the system audio recording permission apps keep their own volume, and the tab links to Privacy Settings
 - [x] GitHub build only (the App Store edition keeps the waveform)
 - [ ] Checked by ear on a MacBook: each of the [hardware checks](qa.md#hardware-checks)

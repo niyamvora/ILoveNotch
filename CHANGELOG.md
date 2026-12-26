@@ -16,6 +16,8 @@ as they land, written for the people who use the app
 - **Hovering a task no longer covers the column with a giant ••• icon.** In Bento and Hi-Fi the card's menu button drew many times its size, over the tasks below it. It's now a small button in the card's corner in every theme, and a long title makes room for it.
 - **Files keep their names when you drag them off the shelf.** scan.pdf landed in Finder as "PDF document.pdf". It now arrives as scan.pdf, and notes you drag out keep their names too.
 - **The mirror works every time you open it.** On macOS 27 it could come up black from the second time on. Each opening now starts the camera fresh.
+- **Muting an app in the Sound tab silences it on macOS 27.** Clicking its speaker did nothing there, and dragging its fader to the bottom jumped back to full volume.
+- **0% is silent.** Some headphones, such as EarPods, still played quietly with the output at 0%. The Sound tab's faders now mute at the bottom, and so do the volume keys when the notch replaces macOS's volume display.
 
 ## [2.0.0] - 2026-11-20
 

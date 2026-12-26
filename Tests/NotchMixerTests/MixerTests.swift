@@ -174,8 +174,18 @@ struct MixerDecisionTests {
     }
 
     @Test func mutedAppsAreSilencedAtTheSource() {
-        #expect(Mixer.mode(level: 1, muted: true, device: speakers) == .silence)
-        #expect(Mixer.mode(level: 0, muted: false, device: speakers) == .silence)
+        #expect(Mixer.mode(level: 1, muted: true, device: speakers, mutesAtSource: true) == .silence)
+        #expect(Mixer.mode(level: 0, muted: false, device: speakers, mutesAtSource: true) == .silence)
+    }
+
+    /// On macOS 27: the same tap as the rest of the fader's way, so the bottom only moves its gain (#59).
+    @Test func mutedAppsPlayBackAtNothingWhereTheSourceCantBeMuted() {
+        for (level, muted) in [(1.0, true), (0.4, true), (0, false)] {
+            let mode = Mixer.mode(level: level, muted: muted, device: speakers, mutesAtSource: false)
+            #expect(mode == .mix(device: speakers))
+            #expect(Mixer.gain(level: level, muted: muted) == 0)
+        }
+        #expect(Mixer.mode(level: 1, muted: false, device: speakers, mutesAtSource: false) == nil)
     }
 
     @Test func turnedDownAppsMixOnTheOutputTheyUse() {

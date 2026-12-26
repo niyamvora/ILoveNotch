@@ -329,7 +329,8 @@ Per-app volume uses macOS 14.2's Core Audio process taps, the permission the
 waveform already asks for, and no audio driver. An app you turn down plays
 through ILoveNotch only while it plays, so its sound gains about 10 ms on the
 way to your speakers, and a muted app is silenced at its source with no audio
-work at all. With every app at 100% and the tab closed, nothing listens.
+work at all (on macOS 27 it plays through ILoveNotch at zero volume). With every
+app at 100% and the tab closed, nothing listens.
 
 ## Network
 

@@ -55,11 +55,13 @@ public final class VolumeMonitor {
     }
 
     /// Steps the volume like the volume keys: a sixteenth, or a quarter of that with Option-Shift.
-    /// Turning it up unmutes.
+    /// Turning it up unmutes, and down to 0 mutes: at their lowest, some headphones still play (#59).
     public func step(up: Bool, fine: Bool) {
         guard let state = read() else { return }
+        let level = Self.stepped(state.level, up: up, fine: fine)
         if up, state.muted { setMuted(false) }
-        setLevel(Self.stepped(state.level, up: up, fine: fine))
+        setLevel(level)
+        if level == 0 { setMuted(true) }
     }
 
     public func toggleMute() {
